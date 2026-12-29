@@ -1,1 +1,1 @@
-# Ashtadhyayi-hindi-app
+# Ashtadhyayi-hindi app
