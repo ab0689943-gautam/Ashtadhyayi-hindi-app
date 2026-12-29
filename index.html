@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>अष्टाध्यायी अनुवादक — संस्कृत से हिन्दी/English</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap');
+
+    :root {
+      --bg: #faf6ee;
+      --surface: #ffffff;
+      --surface-soft: #f3ece0;
+      --border: #e5dac8;
+      --text: #1f1916;
+      --text-muted: #6b5e54;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: #fef3c7;
+      --accent-border: #f59e0b;
+      --font-scale: 1;
+    }
+
+    .dark {
+      --bg: #171311;
+      --surface: #231d1a;
+      --surface-soft: #2e2622;
+      --border: #3d332d;
+      --text: #f5efe6;
+      --text-muted: #b5a69b;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-soft: #3a2a14;
+      --accent-border: #b45309;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-serif-dev {
+      font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', Georgia, serif;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px rgba(31, 25, 22, 0.04);
+    }
+
+    .surface-soft {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .scalable-text {
+      font-size: calc(1rem * var(--font-scale));
+      line-height: 1.75;
+    }
+
+    .scalable-sutra {
+      font-size: calc(1.45rem * var(--font-scale));
+      line-height: 1.6;
+    }
+
+    .tab-btn {
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(180, 83, 9, 0.25);
+    }
+
+    .dark .tab-btn.active {
+      color: #171311;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+  <meta name="theme-color" content="#b45309" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="अष्टाध्यायी अनुवादक" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon-192.svg" />
+  <link rel="apple-touch-icon" href="icon-192.svg" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b" style="background: var(--surface); border-color: var(--border);">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white font-serif-dev text-xl font-bold shadow-sm" style="background: linear-gradient(135deg, #b45309, #ea580c);">
+          अ
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif-dev font-bold text-lg sm:text-xl leading-tight truncate">अष्टाध्यायी अनुवादक</h1>
+          <p class="text-xs truncate" style="color: var(--text-muted);">संस्कृत सूत्र • पदच्छेद • हिन्दी व English अर्थ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="fontDecBtn" title="अक्षर छोटा करें" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition hover:opacity-80" style="border-color: var(--border); background: var(--surface-soft);">अ-</button>
+        <button id="fontIncBtn" title="अक्षर बड़ा करें" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition hover:opacity-80" style="border-color: var(--border); background: var(--surface-soft);">अ+</button>
+        <button id="themeToggleBtn" title="थीम बदलें" class="p-2 rounded-lg border transition hover:opacity-80" style="border-color: var(--border); background: var(--surface-soft);">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-4 pb-3 overflow-x-auto no-scrollbar">
+      <nav class="flex items-center gap-2 min-w-max" role="tablist">
+        <button class="tab-btn active px-3.5 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5" data-tab="translator">
+          <i data-lucide="languages" class="w-4 h-4"></i>
+          <span>अनुवादक</span>
+        </button>
+        <button class="tab-btn px-3.5 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5 surface-soft" data-tab="sutras">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>सूत्रकोश</span>
+        </button>
+        <button class="tab-btn px-3.5 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5 surface-soft" data-tab="glossary">
+          <i data-lucide="spell-check" class="w-4 h-4"></i>
+          <span>शब्दावली</span>
+        </button>
+        <button class="tab-btn px-3.5 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5 surface-soft" data-tab="saved">
+          <i data-lucide="bookmark" class="w-4 h-4"></i>
+          <span>सहेजे गए</span>
+          <span id="savedCountBadge" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">0</span>
+        </button>
+        <button class="tab-btn px-3.5 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5 surface-soft" data-tab="guide">
+          <i data-lucide="help-circle" class="w-4 h-4"></i>
+          <span>उपयोग विधि</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-6 space-y-5">
+    <!-- TAB 1: TRANSLATOR -->
+    <section id="tab-translator" class="space-y-5">
+      <!-- Intro Banner -->
+      <div class="rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background: var(--accent-soft); border-color: var(--border);">
+        <div class="space-y-1">
+          <h2 class="font-semibold text-base sm:text-lg">अष्टाध्यायी ऐप से कॉपी किया गया कोई भी पाठ यहाँ पेस्ट करें</h2>
+          <p class="text-xs sm:text-sm" style="color: var(--text-muted);">सूत्र संख्या (जैसे <span class="font-semibold">1.1.1</span> या <span class="font-semibold">१.१.१</span>), संस्कृत सूत्र, वृत्ति या व्याकरण शब्द लिखकर तुरंत अर्थ व पद-विश्लेषण देखें।</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="trySampleBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition hover:opacity-90" style="background: var(--accent);">
+            उदाहरण देखें
+          </button>
+        </div>
+      </div>
+
+      <!-- Input Card -->
+      <div class="card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="sanskritInput" class="font-semibold text-sm flex items-center gap-1.5">
+            <i data-lucide="pen-tool" class="w-4 h-4" style="color: var(--accent);"></i>
+            संस्कृत सूत्र / पाठ / सूत्र संख्या
+          </label>
+
+          <!-- Language toggle -->
+          <div class="flex items-center rounded-lg p-0.5 surface-soft text-xs font-medium" role="group" aria-label="अनुवाद भाषा">
+            <button class="lang-btn px-2.5 py-1 rounded-md active-lang" data-lang="both">दोनों</button>
+            <button class="lang-btn px-2.5 py-1 rounded-md" data-lang="hi">हिन्दी</button>
+            <button class="lang-btn px-2.5 py-1 rounded-md" data-lang="en">English</button>
+          </div>
+        </div>
+
+        <textarea
+          id="sanskritInput"
+          rows="4"
+          placeholder="यहाँ संस्कृत पाठ पेस्ट करें... जैसे: वृद्धिरादैच्  या  इको यणचि  या  1.1.60"
+          class="w-full rounded-xl p-3.5 text-base sm:text-lg font-serif-dev outline-none border transition focus:ring-2"
+          style="background: var(--bg); border-color: var(--border); color: var(--text);"
+        ></textarea>
+
+        <!-- Quick chips -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium" style="color: var(--text-muted);">त्वरित चयन:</span>
+          <button class="quick-chip px-2.5 py-1 rounded-full text-xs surface-soft hover:opacity-80 font-serif-dev" data-text="वृद्धिरादैच्">वृद्धिरादैच् (1.1.1)</button>
+          <button class="quick-chip px-2.5 py-1 rounded-full text-xs surface-soft hover:opacity-80 font-serif-dev" data-text="अदेङ् गुणः">अदेङ् गुणः (1.1.2)</button>
+          <button class="quick-chip px-2.5 py-1 rounded-full text-xs surface-soft hover:opacity-80 font-serif-dev" data-text="हलन्त्यम्">हलन्त्यम् (1.3.3)</button>
+          <button class="quick-chip px-2.5 py-1 rounded-full text-xs surface-soft hover:opacity-80 font-serif-dev" data-text="सुप्तिङन्तं पदम्">सुप्तिङन्तं पदम् (1.4.14)</button>
+          <button class="quick-chip px-2.5 py-1 rounded-full text-xs surface-soft hover:opacity-80 font-serif-dev" data-text="इको यणचि">इको यणचि (6.1.77)</button>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="translateBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white flex items-center gap-2 transition hover:opacity-90 shadow-sm" style="background: var(--accent);">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>अनुवाद करें</span>
+          </button>
+          <button id="pasteBtn" class="px-3.5 py-2 rounded-xl text-sm font-medium surface-soft flex items-center gap-1.5 hover:opacity-80 transition">
+            <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+            <span>पेस्ट करें</span>
+          </button>
+          <button id="clearBtn" class="px-3.5 py-2 rounded-xl text-sm font-medium surface-soft flex items-center gap-1.5 hover:opacity-80 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+            <span>साफ़ करें</span>
+          </button>
+          <button id="speakBtn" class="px-3.5 py-2 rounded-xl text-sm font-medium surface-soft flex items-center gap-1.5 hover:opacity-80 transition">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+            <span>सुनें</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Output Card -->
+      <div id="outputContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 2: SUTRA DICTIONARY -->
+    <section id="tab-sutras" class="hidden space-y-4">
+      <div class="card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-dev font-bold text-lg">प्रमुख अष्टाध्यायी सूत्रकोश</h2>
+            <p class="text-xs sm:text-sm" style="color: var(--text-muted);">पाणिनीय अष्टाध्यायी के महत्वपूर्ण प्रमाणिक सूत्रों का संकलन</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-muted);"></i>
+            <input id="sutraSearchInput" type="text" placeholder="सूत्र, संख्या या अर्थ खोजें..." class="w-full pl-9 pr-3 py-2 rounded-xl text-sm border outline-none" style="background: var(--bg); border-color: var(--border); color: var(--text);" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="sutraFilterBar">
+          <button class="filter-btn active-lang px-3 py-1 rounded-full text-xs font-medium" data-type="all">सभी सूत्र</button>
+          <button class="filter-btn px-3 py-1 rounded-full text-xs font-medium surface-soft" data-type="संज्ञासूत्र">संज्ञासूत्र</button>
+          <button class="filter-btn px-3 py-1 rounded-full text-xs font-medium surface-soft" data-type="परिभाषासूत्र">परिभाषासूत्र</button>
+          <button class="filter-btn px-3 py-1 rounded-full text-xs font-medium surface-soft" data-type="विधिसूत्र">विधिसूत्र</button>
+          <button class="filter-btn px-3 py-1 rounded-full text-xs font-medium surface-soft" data-type="अधिकारसूत्र">अधिकारसूत्र</button>
+        </div>
+      </div>
+
+      <div id="sutraList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: GLOSSARY -->
+    <section id="tab-glossary" class="hidden space-y-4">
+      <div class="card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-dev font-bold text-lg">व्याकरण पारिभाषिक शब्दावली</h2>
+            <p class="text-xs sm:text-sm" style="color: var(--text-muted);">अष्टाध्यायी ऐप की वृत्ति और टीकाओं में प्रयुक्त मुख्य संस्कृत शब्दों के अर्थ</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-muted);"></i>
+            <input id="glossarySearchInput" type="text" placeholder="शब्द खोजें (जैसे: इत्, गुण, अच्)..." class="w-full pl-9 pr-3 py-2 rounded-xl text-sm border outline-none" style="background: var(--bg); border-color: var(--border); color: var(--text);" />
+          </div>
+        </div>
+      </div>
+
+      <div id="glossaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- TAB 4: SAVED & HISTORY -->
+    <section id="tab-saved" class="hidden space-y-5">
+      <div class="card p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-dev font-bold text-lg">सहेजे गए सूत्र (Bookmarks)</h2>
+            <p class="text-xs" style="color: var(--text-muted);">आपके द्वारा अध्ययन के लिए सहेजे गए सूत्र और नोट्स</p>
+          </div>
+          <button id="clearSavedBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-soft hover:opacity-80">सभी हटाएँ</button>
+        </div>
+        <div id="savedList" class="space-y-3"></div>
+      </div>
+
+      <div class="card p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-dev font-bold text-lg">हालिया अनुवाद इतिहास</h2>
+            <p class="text-xs" style="color: var(--text-muted);">आपके पिछले अनुवाद और खोजे गए सूत्र</p>
+          </div>
+          <button id="clearHistoryBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-soft hover:opacity-80">इतिहास साफ़ करें</button>
+        </div>
+        <div id="historyList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: GUIDE -->
+    <section id="tab-guide" class="hidden space-y-4">
+      <div class="card p-5 sm:p-6 space-y-5">
+        <div>
+          <h2 class="font-serif-dev font-bold text-xl">अष्टाध्यायी ऐप के साथ इसका उपयोग कैसे करें?</h2>
+          <p class="text-sm mt-1" style="color: var(--text-muted);">ब्राउज़र सुरक्षा नियमों के कारण यह वेब ऐप किसी दूसरे मोबाइल ऐप की स्क्रीन को स्वतः नहीं पढ़ सकता, लेकिन नीचे दिए गए आसान तरीकों से आप 2 सेकंड में किसी भी संस्कृत पाठ का अनुवाद कर सकते हैं:</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl surface-soft space-y-2">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white" style="background: var(--accent);">1</div>
+            <h3 class="font-semibold text-base">अष्टाध्यायी ऐप से कॉपी करें</h3>
+            <p class="text-sm" style="color: var(--text-muted);">अष्टाध्यायी ऐप में जिस सूत्र, वृत्ति या उदाहरण का अर्थ समझना हो, उसे देर तक दबाकर चुनें और <strong>Copy</strong> करें।</p>
+          </div>
+
+          <div class="p-4 rounded-xl surface-soft space-y-2">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white" style="background: var(--accent);">2</div>
+            <h3 class="font-semibold text-base">यहाँ 'पेस्ट करें' दबाएँ</h3>
+            <p class="text-sm" style="color: var(--text-muted);">इस अनुवादक के <strong>पेस्ट करें</strong> बटन को दबाएँ। सूत्र का हिन्दी/English अर्थ और कठिन व्याकरण शब्दों का विश्लेषण तुरंत दिखेगा।</p>
+          </div>
+
+          <div class="p-4 rounded-xl surface-soft space-y-2">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white" style="background: var(--accent);">3</div>
+            <h3 class="font-semibold text-base">Split Screen या Google अनुवाद</h3>
+            <p class="text-sm" style="color: var(--text-muted);">Android में दोनों ऐप्स को <strong>स्प्लिट स्क्रीन</strong> में साथ खोलकर पढ़ाई करें। लंबे वाक्यों के लिए नीचे दिए गए <strong>Google Translate</strong> बटन का उपयोग करें।</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl border text-sm space-y-2" style="background: var(--accent-soft); border-color: var(--border);">
+          <p class="font-semibold">सूत्र संख्या से तुरंत खोजें</p>
+          <p style="color: var(--text-muted);">यदि आप केवल सूत्र संख्या जानते हैं (जैसे <strong>1.1.1</strong>, <strong>१.३.३</strong>, <strong>6.1.77</strong>), तो बस संख्या टाइप करें — यह ऐप उसका पूरा सूत्र, पदच्छेद, अर्थ और <a href="https://ashtadhyayi.com/" target="_blank" rel="noopener noreferrer" class="underline font-medium" style="color: var(--accent);">Ashtadhyayi.com</a> का सीधा संदर्भ लिंक दिखा देगा।</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast px-4 py-2.5 rounded-xl text-sm font-medium text-white shadow-lg" style="background: #1f1916;"></div>
+
+  <script>
+    // Curated verified Ashtadhyayi sutras
+    const SUTRAS = [
+      {
+        num: "1.1.1",
+        devNum: "१.१.१",
+        sutra: "वृद्धिरादैच्",
+        padaccheda: "वृद्धिः आदैच्",
+        type: "संज्ञासूत्र",
+        hi: "आ (आत्), ऐ और औ (ऐच्) इन तीनों वर्णों की 'वृद्धि' संज्ञा होती है।",
+        en: "The vowels ā, ai, and au are called vṛddhi.",
+        example: "आकार, ऐकार, औकार — जैसे: देव + ऐश्वर्यम् = देवैश्वर्यम्।"
+      },
+      {
+        num: "1.1.2",
+        devNum: "१.१.२",
+        sutra: "अदेङ् गुणः",
+        padaccheda: "अदेङ् गुणः",
+        type: "संज्ञासूत्र",
+        hi: "अ (अत्), ए और ओ (एङ्) इन तीनों वर्णों की 'गुण' संज्ञा होती है।",
+        en: "The vowels a, e, and o are called guṇa.",
+        example: "अकार, एकार, ओकार — जैसे: उप + इन्द्रः = उपेन्द्रः।"
+      },
+      {
+        num: "1.1.3",
+        devNum: "१.१.३",
+        sutra: "इको गुणवृद्धी",
+        padaccheda: "इकः गुणवृद्धी",
+        type: "परिभाषासूत्र",
+        hi: "जहाँ बिना नाम लिए 'गुण' या 'वृद्धि' कहा जाए, वहाँ वे 'इक्' (इ, उ, ऋ, लृ) के स्थान पर ही होते हैं।",
+        en: "Whenever guṇa or vṛddhi is prescribed without specifying the target, it applies only to ik (i, u, ṛ, ḷ) vowels.",
+        example: "जैसे 'सार्वधातुकार्धधातुकयोः' से इ, उ, ऋ को क्रमशः ए, ओ, अर् गुण होता है।"
+      },
+      {
+        num: "1.1.7",
+        devNum: "१.१.७",
+        sutra: "हलोऽनन्तराः संयोगः",
+        padaccheda: "हलः अनन्तराः संयोगः",
+        type: "संज्ञासूत्र",
+        hi: "स्वरों के व्यवधान से रहित (लगातार आए हुए) व्यंजनों की 'संयोग' संज्ञा होती है।",
+        en: "Consonants occurring consecutively without any intervening vowel are called saṃyoga (conjunct).",
+        example: "जैसे 'अग्निः' में 'ग्न्' और 'रामस्य' में 'स्य्' संयोग हैं।"
+      },
+      {
+        num: "1.1.8",
+        devNum: "१.१.८",
+        sutra: "मुखनासिकावचनोऽनुनासिकः",
+        padaccheda: "मुखनासिकावचनः अनुनासिकः",
+        type: "संज्ञासूत्र",
+        hi: "मुख और नासिका (नाक) दोनों की सहायता से उच्चारित वर्ण की 'अनुनासिक' संज्ञा होती है।",
+        en: "A sound pronounced simultaneously through the mouth and the nose is called anunāsika (nasal).",
+        example: "जैसे: ङ, ञ, ण, न, म और चन्द्रबिन्दु (ँ) वाले स्वर।"
+      },
+      {
+        num: "1.1.9",
+        devNum: "१.१.९",
+        sutra: "तुल्यास्यप्रयत्नं सवर्णम्",
+        padaccheda: "तुल्यास्यप्रयत्नम् सवर्णम्",
+        type: "संज्ञासूत्र",
+        hi: "जिन वर्णों का उच्चारण स्थान (आस्य) और आभ्यन्तर प्रयत्न समान हों, वे परस्पर 'सवर्ण' कहलाते हैं।",
+        en: "Sounds that have the same place of articulation and internal effort are called savarṇa (homogeneous).",
+        example: "अ और आ दोनों कण्ठ्य और विवृत होने से परस्पर सवर्ण हैं।"
+      },
+      {
+        num: "1.1.60",
+        devNum: "१.१.६०",
+        sutra: "अदर्शनं लोपः",
+        padaccheda: "अदर्शनम् लोपः",
+        type: "संज्ञासूत्र",
+        hi: "प्रसक्त (विद्यमान) वर्ण का दिखाई या सुनाई न देना 'लोप' संज्ञा कहलाता है।",
+        en: "Non-appearance (disappearance) of an expected sound is called lopa (elision).",
+        example: "जब किसी इत् वर्ण का 'तस्य लोपः' से लोप होता है तो वह उच्चारण में नहीं रहता।"
+      },
+      {
+        num: "1.1.71",
+        devNum: "१.१.७१",
+        sutra: "आदिरन्त्येन सहेता",
+        padaccheda: "आदिः अन्त्येन सह इता",
+        type: "संज्ञासूत्र",
+        hi: "अन्तिम 'इत्' वर्ण के साथ मिलकर आदि (प्रथम) वर्ण अपने और मध्यवर्ती सभी वर्णों का बोध कराता है (प्रत्याहार निर्माण)।",
+        en: "An initial letter together with a final marker (it) denotes itself as well as all intervening letters (forming a pratyāhāra).",
+        example: "अच् प्रत्याहार = अ, इ, उ, ऋ, लृ, ए, ओ, ऐ, औ (सभी स्वर)।"
+      },
+      {
+        num: "1.3.2",
+        devNum: "१.३.२",
+        sutra: "उपदेशेऽजनुनासिक इत्",
+        padaccheda: "उपदेशे अच् अनुनासिकः इत्",
+        type: "संज्ञासूत्र",
+        hi: "उपदेश (पाणिनीय आदि उच्चारण) में स्थित अनुनासिक स्वर की 'इत्' संज्ञा होती है।",
+        en: "In upadeśa (original grammatical instruction), a nasalized vowel is designated as it (marker).",
+        example: "जैसे 'एधँ' धातु में स्थित अनुनासिक 'अँ' की इत् संज्ञा होती है।"
+      },
+      {
+        num: "1.3.3",
+        devNum: "१.३.३",
+        sutra: "हलन्त्यम्",
+        padaccheda: "हल् अन्त्यम्",
+        type: "संज्ञासूत्र",
+        hi: "उपदेश में स्थित अन्तिम व्यंजन (हल्) वर्ण की 'इत्' संज्ञा होती है।",
+        en: "In upadeśa, the final consonant (hal) is designated as it (marker).",
+        example: "जैसे माहेश्वर सूत्र 'अइउण्' में अन्तिम 'ण्' की इत् संज्ञा होती है।"
+      },
+      {
+        num: "1.3.9",
+        devNum: "१.३.९",
+        sutra: "तस्य लोपः",
+        padaccheda: "तस्य लोपः",
+        type: "विधिसूत्र",
+        hi: "जिस वर्ण की 'इत्' संज्ञा होती है, उसका लोप (अदर्शन) हो जाता है।",
+        en: "That (which is designated as it) undergoes lopa (is deleted/elided).",
+        example: "अइउण् में 'ण्' की हलन्त्यम् से इत् संज्ञा और तस्य लोपः से लोप होता है।"
+      },
+      {
+        num: "1.4.13",
+        devNum: "१.४.१३",
+        sutra: "यस्मात्प्रत्ययविधिस्तदादि प्रत्ययेऽङ्गम्",
+        padaccheda: "यस्मात् प्रत्ययविधिः तदादि प्रत्यये अङ्गम्",
+        type: "संज्ञासूत्र",
+        hi: "जिस शब्द से प्रत्यय का विधान किया जाता है, उस प्रत्यय के परे रहते उस शब्द की 'अङ्ग' संज्ञा होती है।",
+        en: "When an affix is prescribed after a base, that base (beginning with that element) is called aṅga with respect to that affix.",
+        example: "'राम + सु' में 'सु' प्रत्यय के परे रहते 'राम' अङ्ग कहलाता है।"
+      },
+      {
+        num: "1.4.14",
+        devNum: "१.४.१४",
+        sutra: "सुप्तिङन्तं पदम्",
+        padaccheda: "सुप्तिङन्तम् पदम्",
+        type: "संज्ञासूत्र",
+        hi: "सुप् (सु, औ, जस् आदि २१ प्रत्यय) और तिङ् (तिप्, तस्, झि आदि १८ प्रत्यय) जिनके अन्त में हों, उनकी 'पद' संज्ञा होती है।",
+        en: "A form ending in a sup (nominal inflection) or tiṅ (verbal inflection) affix is called a pada (word).",
+        example: "जैसे: 'रामः' (सुबन्त) और 'पठति' (तिङन्त) दोनों पद हैं।"
+      },
+      {
+        num: "2.1.1",
+        devNum: "२.१.१",
+        sutra: "समर्थः पदविधिः",
+        padaccheda: "समर्थः पदविधिः",
+        type: "परिभाषासूत्र",
+        hi: "पदों से सम्बद्ध विधि (विशेषकर समास आदि) समर्थ (परस्पर अन्वित अर्थ वाले) पदों में ही होती है।",
+        en: "A grammatical rule relating to words (padas), such as compounding, applies only to semantically connected (samartha) words.",
+        example: "जैसे 'राज्ञः पुरुषः' समर्थ होने से 'राजपुरुषः' समास बनता है।"
+      },
+      {
+        num: "3.1.1",
+        devNum: "३.१.१",
+        sutra: "प्रत्ययः",
+        padaccheda: "प्रत्ययः",
+        type: "अधिकारसूत्र",
+        hi: "यह अधिकार सूत्र है — यहाँ से पाँचवें अध्याय के अन्त तक जो भी कहा जाएगा, उसे 'प्रत्यय' समझना चाहिए।",
+        en: "This is a heading rule (adhikāra): elements introduced from here up to the end of Chapter 5 are called pratyaya (affixes).",
+        example: "जैसे: तव्यत्, अनीयर्, क्त्वा, सुप्, तिङ् आदि सभी प्रत्यय हैं।"
+      },
+      {
+        num: "6.1.77",
+        devNum: "६.१.७७",
+        sutra: "इको यणचि",
+        padaccheda: "इकः यण् अचि",
+        type: "विधिसूत्र",
+        hi: "अच् (स्वर) के परे रहते 'इक्' (इ, उ, ऋ, लृ) के स्थान पर क्रमशः 'यण्' (य्, व्, र्, ल्) आदेश होता है।",
+        en: "The vowels ik (i, u, ṛ, ḷ) are replaced by yaṇ (y, v, r, l) respectively when followed by a vowel (ac).",
+        example: "इति + आदि = इत्यादि, सुधी + उपास्यः = सुध्युपास्यः।"
+      },
+      {
+        num: "6.1.87",
+        devNum: "६.१.८७",
+        sutra: "आद्गुणः",
+        padaccheda: "आत् गुणः",
+        type: "विधिसूत्र",
+        hi: "अ/आ के बाद कोई असवर्ण स्वर (अच्) होने पर दोनों के स्थान पर एक 'गुण' (ए, ओ, अर्, अल्) आदेश होता है।",
+        en: "When a/ā is followed by a dissimilar vowel, a single guṇa substitute replaces both.",
+        example: "नर + इन्द्रः = नरेन्द्रः, महा + उत्सवः = महोत्सवः।"
+      },
+      {
+        num: "6.1.88",
+        devNum: "६.१.८८",
+        sutra: "वृद्धिरेचि",
+        padaccheda: "वृद्धिः एच्-इ",
+        type: "विधिसूत्र",
+        hi: "अ/आ के बाद एच् (ए, ओ, ऐ, औ) आने पर दोनों के स्थान पर एक 'वृद्धि' (ऐ, औ) आदेश होता है।",
+        en: "When a/ā is followed by ec (e, o, ai, au), a single vṛddhi vowel (ai, au) replaces both.",
+        example: "सदा + एव = सदैव, वन + ओषधिः = वनौषधिः।"
+      },
+      {
+        num: "8.2.1",
+        devNum: "८.२.१",
+        sutra: "पूर्वत्रासिद्धम्",
+        padaccheda: "पूर्वत्र असिद्धम्",
+        type: "अधिकारसूत्र",
+        hi: "यहाँ से (८.२.१ से) आगे के सूत्र पहले के सभी सूत्रों (सपादसप्ताध्यायी) की दृष्टि में असिद्ध (मानो न लगे हों) होते हैं।",
+        en: "From this rule onward (tripādī), each rule is considered non-existent (asiddha) with respect to all preceding rules.",
+        example: "इसी के कारण अष्टाध्यायी को सपादसप्ताध्यायी और त्रिपादी में बाँटा जाता है।"
+      }
+    ];
+
+    // Paninian technical terms glossary for word-by-word breakdown
+    const GLOSSARY = [
+      { word: "वृद्धि", aliases: ["वृद्धिः", "वृद्धिरादैच्"], hi: "आ, ऐ, औ की संज्ञा", en: "vṛddhi vowels (ā, ai, au)", cat: "संज्ञा" },
+      { word: "गुण", aliases: ["गुणः", "गुणवृद्धी"], hi: "अ, ए, ओ की संज्ञा", en: "guṇa vowels (a, e, o)", cat: "संज्ञा" },
+      { word: "आदैच्", aliases: ["आत्", "ऐच्"], hi: "आ, ऐ, औ वर्ण समूह", en: "the sounds ā, ai, and au", cat: "प्रत्याहार" },
+      { word: "अदेङ्", aliases: ["अत्", "एङ्"], hi: "अ, ए, ओ वर्ण समूह", en: "the sounds a, e, and o", cat: "प्रत्याहार" },
+      { word: "इक्", aliases: ["इकः", "इको"], hi: "इ, उ, ऋ, लृ वर्ण", en: "vowels i, u, ṛ, ḷ", cat: "प्रत्याहार" },
+      { word: "यण्", aliases: ["यणचि"], hi: "य्, व्, र्, ल् अर्धस्वर", en: "semivowels y, v, r, l", cat: "प्रत्याहार" },
+      { word: "अच्", aliases: ["अचि", "अज"], hi: "सभी स्वर वर्ण", en: "all vowels", cat: "प्रत्याहार" },
+      { word: "हल्", aliases: ["हलः", "हलो"], hi: "सभी व्यंजन वर्ण", en: "all consonants", cat: "प्रत्याहार" },
+      { word: "एच्", aliases: ["एचि"], hi: "ए, ओ, ऐ, औ स्वर", en: "diphthongs e, o, ai, au", cat: "प्रत्याहार" },
+      { word: "संज्ञा", aliases: ["संज्ञासूत्रम्"], hi: "विशेष नाम या परिभाषित शब्द", en: "technical name / definition", cat: "सूत्र प्रकार" },
+      { word: "परिभाषा", aliases: ["परिभाषासूत्रम्"], hi: "नियमों के अर्थ को निश्चित करने वाला सूत्र", en: "interpretive rule", cat: "सूत्र प्रकार" },
+      { word: "विधि", aliases: ["विधिसूत्रम्"], hi: "कोई कार्य (आदेश, आगम, लोप) बताने वाला सूत्र", en: "operational rule", cat: "सूत्र प्रकार" },
+      { word: "अधिकार", aliases: ["अधिकारसूत्रम्"], hi: "आगे के सूत्रों में अनुवृत्त होने वाला सूत्र", en: "heading / governing rule", cat: "सूत्र प्रकार" },
+      { word: "इत्", aliases: ["इता", "इत्संज्ञा"], hi: "वह सूचक वर्ण जिसका लोप हो जाता है", en: "indicator / marker sound", cat: "प्रक्रिया" },
+      { word: "लोप", aliases: ["लोपः"], hi: "दिखाई या सुनाई न देना (विलुप्ति)", en: "elision / disappearance", cat: "प्रक्रिया" },
+      { word: "आदेश", aliases: ["आदेशः"], hi: "एक वर्ण के स्थान पर दूसरा आना (शत्रुवत्)", en: "substitution / replacement", cat: "प्रक्रिया" },
+      { word: "आगम", aliases: ["आगमः"], hi: "किसी को हटाए बिना नया वर्ण जुड़ना (मित्रवत्)", en: "augment / insertion", cat: "प्रक्रिया" },
+      { word: "अदर्शनम्", aliases: ["अदर्शनं"], hi: "प्रसक्त वस्तु का न दिखना", en: "non-appearance", cat: "शब्दार्थ" },
+      { word: "अनन्तराः", aliases: ["अनन्तर"], hi: "बिना किसी व्यवधान के लगातार", en: "contiguous / uninterrupted", cat: "शब्दार्थ" },
+      { word: "संयोग", aliases: ["संयोगः"], hi: "स्वर-रहित व्यंजनों का मेल", en: "consonant cluster", cat: "संज्ञा" },
+      { word: "अनुनासिक", aliases: ["अनुनासिकः"], hi: "मुख व नाक दोनों से उच्चारित", en: "nasalized sound", cat: "संज्ञा" },
+      { word: "सवर्ण", aliases: ["सवर्णम्"], hi: "समान उच्चारण स्थान व प्रयत्न वाले वर्ण", en: "homogeneous sound", cat: "संज्ञा" },
+      { word: "आस्य", aliases: ["तुल्यास्यप्रयत्नम्"], hi: "मुख (उच्चारण स्थान)", en: "mouth / place of articulation", cat: "शब्दार्थ" },
+      { word: "प्रयत्न", aliases: ["प्रयत्नम्"], hi: "उच्चारण करने की क्रिया/चेष्टा", en: "articulatory effort", cat: "शब्दार्थ" },
+      { word: "प्रत्याहार", aliases: ["प्रत्याहारः"], hi: "आदि व इत् वर्ण से बना संक्षिप्त वर्ण-समूह", en: "abbreviated sound group", cat: "संज्ञा" },
+      { word: "उपदेश", aliases: ["उपदेशे"], hi: "पाणिनी आदि के मूल उच्चारण (सूत्र, धातु आदि)", en: "original grammatical instruction", cat: "शब्दार्थ" },
+      { word: "अन्त्यम्", aliases: ["अन्त्येन", "अन्त्य"], hi: "अन्तिम (आखिरी)", en: "final / last", cat: "शब्दार्थ" },
+      { word: "आदिः", aliases: ["आदि", "तदादि"], hi: "प्रथम (शुरुआती)", en: "initial / beginning", cat: "शब्दार्थ" },
+      { word: "तस्य", aliases: [], hi: "उसका / उसकी", en: "of that", cat: "अव्यय/सर्वनाम" },
+      { word: "सह", aliases: [], hi: "के साथ", en: "with / together with", cat: "अव्यय/सर्वनाम" },
+      { word: "पदम्", aliases: ["पदम", "पद"], hi: "सुबन्त या तिङन्त शब्द", en: "inflected word", cat: "संज्ञा" },
+      { word: "प्रत्यय", aliases: ["प्रत्ययः", "प्रत्यये"], hi: "धातु या शब्द के बाद जुड़ने वाला अंश", en: "affix / suffix", cat: "संज्ञा" },
+      { word: "धातु", aliases: ["धातुः"], hi: "क्रिया का मूल रूप (जैसे भू, पठ्)", en: "verbal root", cat: "संज्ञा" },
+      { word: "अङ्ग", aliases: ["अङ्गम्"], hi: "प्रत्यय के पूर्व स्थित मूल शब्द भाग", en: "stem / base", cat: "संज्ञा" },
+      { word: "समर्थः", aliases: ["समर्थ"], hi: "परस्पर अर्थ-सम्बन्ध से युक्त", en: "semantically connected", cat: "शब्दार्थ" },
+      { word: "असिद्ध", aliases: ["असिद्धम्"], hi: "मानो लागू ही न हुआ हो", en: "treated as non-existent", cat: "प्रक्रिया" },
+      { word: "पूर्वत्र", aliases: [], hi: "पहले के सूत्रों में", en: "in preceding rules", cat: "अव्यय/सर्वनाम" },
+      { word: "अनुवृत्ति", aliases: ["अनुवृत्तिः"], hi: "पिछले सूत्र से शब्द को अगले सूत्र में लाना", en: "carry-over from previous sutra", cat: "प्रक्रिया" },
+      { word: "च", aliases: [], hi: "और (अनुवृत्ति सूचक भी)", en: "and", cat: "अव्यय/सर्वनाम" },
+      { word: "वा", aliases: [], hi: "अथवा / विकल्प से", en: "optionally / or", cat: "अव्यय/सर्वनाम" },
+      { word: "न", aliases: [], hi: "नहीं (निषेध)", en: "not", cat: "अव्यय/सर्वनाम" }
+    ];
+
+    // State
+    let state = {
+      lang: 'both',
+      fontScale: 1,
+      dark: false,
+      sutraFilter: 'all',
+      saved: [],
+      history: [],
+      lastResult: null
+    };
+
+    // Safe localStorage helpers
+    function loadStorage() {
+      try {
+        const s = JSON.parse(localStorage.getItem('ashtadhyayi_saved') || '[]');
+        const h = JSON.parse(localStorage.getItem('ashtadhyayi_history') || '[]');
+        const d = localStorage.getItem('ashtadhyayi_dark') === '1';
+        if (Array.isArray(s)) state.saved = s;
+        if (Array.isArray(h)) state.history = h;
+        state.dark = d;
+      } catch (e) {}
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem('ashtadhyayi_saved', JSON.stringify(state.saved));
+        localStorage.setItem('ashtadhyayi_history', JSON.stringify(state.history));
+        localStorage.setItem('ashtadhyayi_dark', state.dark ? '1' : '0');
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function normalizeDevanagariDigits(str) {
+      const map = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
+      return str.replace(/[०-९]/g, ch => map[ch] || ch);
+    }
+
+    function normalizeSanskrit(str) {
+      return normalizeDevanagariDigits(str)
+        .replace(/[।॥,.!?()\[\]{}:;"'’‘]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function findGlossaryMatches(text) {
+      const norm = normalizeSanskrit(text);
+      const tokens = norm.split(' ').filter(Boolean);
+      const matchedMap = new Map();
+
+      GLOSSARY.forEach(entry => {
+        const candidates = [entry.word, ...(entry.aliases || [])];
+        for (const c of candidates) {
+          if (tokens.some(t => t === c) || (c.length >= 2 && norm.includes(c))) {
+            matchedMap.set(entry.word, entry);
+            break;
+          }
+        }
+      });
+
+      return Array.from(matchedMap.values());
+    }
+
+    function findSutraMatch(rawInput) {
+      const norm = normalizeSanskrit(rawInput);
+      if (!norm) return null;
+
+      // Exact sutra number match
+      const numOnly = norm.match(/\b([1-8]\.[1-4]\.\d{1,3})\b/);
+      if (numOnly) {
+        const found = SUTRAS.find(s => s.num === numOnly[1]);
+        if (found) return found;
+      }
+
+      // Exact or partial Devanagari match
+      const compact = norm.replace(/\s+/g, '');
+      let match = SUTRAS.find(s => normalizeSanskrit(s.sutra).replace(/\s+/g, '') === compact);
+      if (match) return match;
+
+      match = SUTRAS.find(s => {
+        const sCompact = normalizeSanskrit(s.sutra).replace(/\s+/g, '');
+        return compact.includes(sCompact) || (compact.length >= 4 && sCompact.includes(compact));
+      });
+      return match || null;
+    }
+
+    function isBookmarked(key) {
+      return state.saved.some(item => item.key === key);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('क्लिपबोर्ड पर कॉपी हो गया!'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('क्लिपबोर्ड पर कॉपी हो गया!');
+      } catch (e) {
+        showToast('कॉपी नहीं हो सका');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderMeaningBlocks(hi, en) {
+      let html = '';
+      if (state.lang === 'hi' || state.lang === 'both') {
+        html += `
+          <div class="p-3.5 rounded-xl surface-soft space-y-1">
+            <div class="text-xs font-semibold uppercase tracking-wide" style="color: var(--accent);">सरल हिन्दी अर्थ</div>
+            <p class="scalable-text">${hi}</p>
+          </div>`;
+      }
+      if (state.lang === 'en' || state.lang === 'both') {
+        html += `
+          <div class="p-3.5 rounded-xl surface-soft space-y-1">
+            <div class="text-xs font-semibold uppercase tracking-wide" style="color: var(--accent);">English Meaning</div>
+            <p class="scalable-text">${en}</p>
+          </div>`;
+      }
+      return html;
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function translateInput(addToHistory = true) {
+      const raw = document.getElementById('sanskritInput').value.trim();
+      const out = document.getElementById('outputContainer');
+
+      if (!raw) {
+        out.innerHTML = `
+          <div class="card p-6 text-center space-y-2">
+            <p class="font-semibold text-base">अष्टाध्यायी का कोई सूत्र या संस्कृत पाठ डालें</p>
+            <p class="text-sm" style="color: var(--text-muted);">ऊपर बॉक्स में पेस्ट करें या 'त्वरित चयन' से कोई उदाहरण चुनें।</p>
+          </div>`;
+        return;
+      }
+
+      const sutraMatch = findSutraMatch(raw);
+      const glossaryHits = findGlossaryMatches(sutraMatch ? `${raw} ${sutraMatch.sutra} ${sutraMatch.padaccheda}` : raw);
+      const numMatch = normalizeDevanagariDigits(raw).match(/\b([1-8])\.([1-4])\.(\d{1,3})\b/);
+      const encodedText = encodeURIComponent(raw);
+      const gtUrl = `https://translate.google.com/?sl=sa&tl=${state.lang === 'en' ? 'en' : 'hi'}&text=${encodedText}`;
+      const ashtadhyayiUrl = sutraMatch
+        ? `https://ashtadhyayi.com/sutraani/${sutraMatch.num.replace(/\./g, '/')}`
+        : numMatch
+          ? `https://ashtadhyayi.com/sutraani/${numMatch[1]}/${numMatch[2]}/${numMatch[3]}`
+          : `https://ashtadhyayi.com/`;
+
+      const itemKey = sutraMatch ? sutraMatch.num : raw.slice(0, 80);
+      const savedNow = isBookmarked(itemKey);
+
+      let html = '';
+
+      if (sutraMatch) {
+        state.lastResult = {
+          key: sutraMatch.num,
+          title: `${sutraMatch.sutra} (${sutraMatch.devNum})`,
+          text: sutraMatch.sutra,
+          meaning: sutraMatch.hi
+        };
+        html += `
+          <div class="card p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold text-white" style="background: var(--accent);">सूत्र ${sutraMatch.num} (${sutraMatch.devNum})</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium surface-soft">${sutraMatch.type}</span>
+                </div>
+                <h3 class="font-serif-dev font-bold scalable-sutra mt-1">${sutraMatch.sutra}</h3>
+                <p class="text-sm" style="color: var(--text-muted);"><strong style="color: var(--text);">पदच्छेद:</strong> ${sutraMatch.padaccheda}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="bookmarkCurrentBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-soft flex items-center gap-1.5 hover:opacity-80">
+                  <i data-lucide="bookmark" class="w-3.5 h-3.5 ${savedNow ? 'fill-amber-500 text-amber-600' : ''}"></i>
+                  <span>${savedNow ? 'सहेजा गया' : 'सहेजें'}</span>
+                </button>
+                <button id="copyResultBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-soft flex items-center gap-1.5 hover:opacity-80">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>कॉपी</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3">
+              ${renderMeaningBlocks(sutraMatch.hi, sutraMatch.en)}
+            </div>
+
+            <div class="p-3.5 rounded-xl border text-sm" style="background: var(--accent-soft); border-color: var(--border);">
+              <strong style="color: var(--accent);">उदाहरण / प्रयोग:</strong> ${sutraMatch.example}
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <a href="${ashtadhyayiUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 hover:opacity-90" style="background: var(--accent);">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>Ashtadhyayi.com पर पूरा भाष्य देखें</span>
+              </a>
+              <a href="${gtUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-xs font-semibold surface-soft flex items-center gap-1.5 hover:opacity-80">
+                <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                <span>Google Translate में खोलें</span>
+              </a>
+            </div>
+          </div>`;
+      } else {
+        state.lastResult = {
+          key: itemKey,
+          title: raw.slice(0, 48) + (raw.length > 48 ? '…' : ''),
+          text: raw,
+          meaning: glossaryHits.length
+            ? glossaryHits.slice(0, 3).map(g => `${g.word}: ${g.hi}`).join(' | ')
+            : 'विस्तृत अनुवाद के लिए Google Translate या Ashtadhyayi.com खोलें'
+        };
+        html += `
+          <div class="card p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1 min-w-0 flex-1">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium surface-soft">कस्टम संस्कृत पाठ विश्लेषण</span>
+                <p class="font-serif-dev font-semibold scalable-text mt-1 break-words">${escapeAttr(raw)}</p>
+              </div>
+              <button id="bookmarkCurrentBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium surface-soft flex items-center gap-1.5 shrink-0 hover:opacity-80">
+                <i data-lucide="bookmark" class="w-3.5 h-3.5 ${savedNow ? 'fill-amber-500 text-amber-600' : ''}"></i>
+                <span>${savedNow ? 'सहेजा गया' : 'सहेजें'}</span>
+              </button>
+            </div>
+
+            <p class="text-sm" style="color: var(--text-muted);">
+              यह पाठ हमारे ऑफ़लाइन प्रमुख सूत्रकोश में सीधा नहीं मिला। नीचे पहचाने गए व्याकरण शब्दों के अर्थ दिए गए हैं। पूरे वाक्य के सटीक अनुवाद के लिए सीधे <strong>Google Translate</strong> या <strong>Ashtadhyayi.com</strong> बटन दबाएँ:
+            </p>
+
+            <div class="flex flex-wrap gap-2">
+              <a href="${gtUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl text-sm font-semibold text-white flex items-center gap-2 hover:opacity-90" style="background: var(--accent);">
+                <i data-lucide="globe" class="w-4 h-4"></i>
+                <span>Google Translate में ${state.lang === 'en' ? 'English' : 'हिन्दी'} अनुवाद देखें</span>
+              </a>
+              <a href="${ashtadhyayiUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl text-sm font-semibold surface-soft flex items-center gap-2 hover:opacity-80">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+                <span>${numMatch ? `सूत्र ${numMatch[1]}.${numMatch[2]}.${numMatch[3]} खोलें` : 'Ashtadhyayi.com पर खोजें'}</span>
+              </a>
+            </div>
+          </div>`;
+      }
+
+      if (glossaryHits.length > 0) {
+        html += `
+          <div class="card p-5 space-y-3">
+            <h4 class="font-semibold text-sm flex items-center gap-2">
+              <i data-lucide="puzzle" class="w-4 h-4" style="color: var(--accent);"></i>
+              पहचाने गए पारिभाषिक शब्द (${glossaryHits.length})
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${glossaryHits.map(g => `
+                <div class="p-3 rounded-xl surface-soft space-y-0.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-serif-dev font-bold text-base">${g.word}</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full border" style="border-color: var(--border); color: var(--text-muted);">${g.cat}</span>
+                  </div>
+                  ${state.lang !== 'en' ? `<p class="text-xs sm:text-sm">${g.hi}</p>` : ''}
+                  ${state.lang !== 'hi' ? `<p class="text-xs italic" style="color: var(--text-muted);">${g.en}</p>` : ''}
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      out.innerHTML = html;
+      lucide.createIcons();
+
+      // Bind result buttons
+      const bmBtn = document.getElementById('bookmarkCurrentBtn');
+      if (bmBtn) {
+        bmBtn.addEventListener('click', () => toggleBookmark(state.lastResult));
+      }
+      const cpBtn = document.getElementById('copyResultBtn');
+      if (cpBtn && sutraMatch) {
+        cpBtn.addEventListener('click', () => {
+          copyText(`${sutraMatch.sutra} (${sutraMatch.num})\nपदच्छेद: ${sutraMatch.padaccheda}\nहिन्दी अर्थ: ${sutraMatch.hi}\nEnglish: ${sutraMatch.en}`);
+        });
+      }
+
+      if (addToHistory) {
+        state.history = [
+          { ...state.lastResult, time: new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' }) },
+          ...state.history.filter(h => h.key !== state.lastResult.key)
+        ].slice(0, 15);
+        saveStorage();
+        renderSavedTab();
+      }
+    }
+
+    function toggleBookmark(item) {
+      if (!item) return;
+      if (isBookmarked(item.key)) {
+        state.saved = state.saved.filter(s => s.key !== item.key);
+        showToast('बुकमार्क हटा दिया गया');
+      } else {
+        state.saved = [item, ...state.saved];
+        showToast('सूत्र सहेजा गया!');
+      }
+      saveStorage();
+      updateSavedBadge();
+      renderSavedTab();
+      translateInput(false);
+    }
+
+    function updateSavedBadge() {
+      document.getElementById('savedCountBadge').textContent = state.saved.length;
+    }
+
+    function renderSutras() {
+      const q = normalizeSanskrit(document.getElementById('sutraSearchInput').value.toLowerCase());
+      const list = document.getElementById('sutraList');
+
+      const filtered = SUTRAS.filter(s => {
+        const typeOk = state.sutraFilter === 'all' || s.type === state.sutraFilter;
+        const textOk = !q ||
+          s.num.includes(q) ||
+          s.devNum.includes(q) ||
+          s.sutra.includes(q) ||
+          s.padaccheda.includes(q) ||
+          s.hi.toLowerCase().includes(q) ||
+          s.en.toLowerCase().includes(q);
+        return typeOk && textOk;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="col-span-full card p-6 text-center text-sm" style="color: var(--text-muted);">कोई सूत्र नहीं मिला। दूसरा शब्द या संख्या खोजें।</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(s => `
+        <div class="card p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold text-white" style="background: var(--accent);">${s.num}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full surface-soft">${s.type}</span>
+            </div>
+            <h3 class="font-serif-dev font-bold text-lg">${s.sutra}</h3>
+            <p class="text-xs" style="color: var(--text-muted);">पदच्छेद: ${s.padaccheda}</p>
+            <p class="text-sm">${s.hi}</p>
+            <p class="text-xs italic" style="color: var(--text-muted);">${s.en}</p>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button class="open-sutra-btn px-3 py-1.5 rounded-lg text-xs font-semibold surface-soft hover:opacity-80" data-num="${s.num}">अनुवादक में खोलें</button>
+            <a href="https://ashtadhyayi.com/sutraani/${s.num.replace(/\./g, '/')}" target="_blank" rel="noopener noreferrer" class="text-xs underline" style="color: var(--accent);">स्रोत देखें</a>
+          </div>
+        </div>`).join('');
+
+      list.querySelectorAll('.open-sutra-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = SUTRAS.find(x => x.num === btn.dataset.num);
+          if (s) {
+            document.getElementById('sanskritInput').value = s.sutra;
+            switchTab('translator');
+            translateInput(true);
+          }
+        });
+      });
+    }
+
+    function renderGlossary() {
+      const q = document.getElementById('glossarySearchInput').value.trim().toLowerCase();
+      const list = document.getElementById('glossaryList');
+
+      const filtered = GLOSSARY.filter(g =>
+        !q ||
+        g.word.toLowerCase().includes(q) ||
+        g.hi.toLowerCase().includes(q) ||
+        g.en.toLowerCase().includes(q) ||
+        g.cat.toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="col-span-full card p-6 text-center text-sm" style="color: var(--text-muted);">शब्दावली में कोई मिलान नहीं मिला।</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(g => `
+        <div class="card p-4 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-serif-dev font-bold text-base">${g.word}</h3>
+            <span class="text-[11px] px-2 py-0.5 rounded-full surface-soft">${g.cat}</span>
+          </div>
+          <p class="text-sm">${g.hi}</p>
+          <p class="text-xs italic" style="color: var(--text-muted);">${g.en}</p>
+        </div>`).join('');
+    }
+
+    function renderSavedTab() {
+      const savedList = document.getElementById('savedList');
+      const historyList = document.getElementById('historyList');
+      updateSavedBadge();
+
+      if (!state.saved.length) {
+        savedList.innerHTML = `<p class="text-sm py-3" style="color: var(--text-muted);">अभी कोई सूत्र सहेजा नहीं गया है। अनुवादक में 'सहेजें' बटन दबाकर यहाँ जोड़ें।</p>`;
+      } else {
+        savedList.innerHTML = state.saved.map((item, idx) => `
+          <div class="p-3.5 rounded-xl surface-soft flex items-start justify-between gap-3">
+            <button class="text-left flex-1 min-w-0 open-saved-btn" data-text="${escapeAttr(item.text)}">
+              <div class="font-serif-dev font-bold text-base truncate">${escapeAttr(item.title)}</div>
+              <div class="text-xs mt-0.5 line-clamp-2" style="color: var(--text-muted);">${escapeAttr(item.meaning)}</div>
+            </button>
+            <button class="remove-saved-btn p-1.5 rounded-lg hover:opacity-70" data-idx="${idx}" title="हटाएँ">
+              <i data-lucide="trash-2" class="w-4 h-4" style="color: var(--text-muted);"></i>
+            </button>
+          </div>`).join('');
+      }
+
+      if (!state.history.length) {
+        historyList.innerHTML = `<p class="text-sm py-2" style="color: var(--text-muted);">अभी कोई हालिया अनुवाद इतिहास नहीं है।</p>`;
+      } else {
+        historyList.innerHTML = state.history.map(item => `
+          <button class="w-full text-left p-3 rounded-xl surface-soft flex items-center justify-between gap-3 hover:opacity-85 open-history-btn" data-text="${escapeAttr(item.text)}">
+            <div class="min-w-0">
+              <div class="font-serif-dev font-semibold text-sm truncate">${escapeAttr(item.title)}</div>
+              <div class="text-xs truncate" style="color: var(--text-muted);">${escapeAttr(item.meaning)}</div>
+            </div>
+            <span class="text-[11px] shrink-0" style="color: var(--text-muted);">${item.time || ''}</span>
+          </button>`).join('');
+      }
+
+      savedList.querySelectorAll('.open-saved-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('sanskritInput').value = btn.dataset.text;
+          switchTab('translator');
+          translateInput(false);
+        });
+      });
+
+      savedList.querySelectorAll('.remove-saved-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.saved.splice(Number(btn.dataset.idx), 1);
+          saveStorage();
+          renderSavedTab();
+          showToast('सहेजा गया आइटम हटाया गया');
+        });
+      });
+
+      historyList.querySelectorAll('.open-history-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('sanskritInput').value = btn.dataset.text;
+          switchTab('translator');
+          translateInput(false);
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('section[id^="tab-"]').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('surface-soft', !isActive);
+      });
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.dark);
+      const icon = document.querySelector('#themeToggleBtn i');
+      if (icon) {
+        icon.setAttribute('data-lucide', state.dark ? 'sun' : 'moon');
+        lucide.createIcons();
+      }
+    }
+
+    function applyLangButtons() {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === state.lang;
+        btn.style.background = active ? 'var(--accent)' : 'transparent';
+        btn.style.color = active ? '#ffffff' : 'var(--text)';
+      });
+    }
+
+    function applyFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.type === state.sutraFilter;
+        btn.style.background = active ? 'var(--accent)' : 'var(--surface-soft)';
+        btn.style.color = active ? '#ffffff' : 'var(--text)';
+      });
+    }
+
+    // Init
+    function init() {
+      loadStorage();
+      applyTheme();
+      applyLangButtons();
+      applyFilterButtons();
+
+      // Tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Font scale
+      document.getElementById('fontIncBtn').addEventListener('click', () => {
+        state.fontScale = Math.min(1.4, Number((state.fontScale + 0.1).toFixed(1)));
+        document.documentElement.style.setProperty('--font-scale', state.fontScale);
+      });
+      document.getElementById('fontDecBtn').addEventListener('click', () => {
+        state.fontScale = Math.max(0.85, Number((state.fontScale - 0.1).toFixed(1)));
+        document.documentElement.style.setProperty('--font-scale', state.fontScale);
+      });
+
+      // Theme toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.dark = !state.dark;
+        applyTheme();
+        saveStorage();
+      });
+
+      // Language toggle
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lang = btn.dataset.lang;
+          applyLangButtons();
+          if (document.getElementById('sanskritInput').value.trim()) translateInput(false);
+        });
+      });
+
+      // Main translator controls
+      document.getElementById('translateBtn').addEventListener('click', () => translateInput(true));
+      document.getElementById('sanskritInput').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') translateInput(true);
+      });
+
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        document.getElementById('sanskritInput').value = '';
+        translateInput(false);
+      });
+
+      document.getElementById('pasteBtn').addEventListener('click', async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text) {
+            document.getElementById('sanskritInput').value = text.trim();
+            translateInput(true);
+            showToast('पेस्ट और अनुवाद पूरा हुआ!');
+          } else {
+            showToast('क्लिपबोर्ड खाली है');
+          }
+        } catch (e) {
+          showToast('कृपया बॉक्स में सीधे पेस्ट (Ctrl+V) करें');
+          document.getElementById('sanskritInput').focus();
+        }
+      });
+
+      document.getElementById('speakBtn').addEventListener('click', () => {
+        const text = document.getElementById('sanskritInput').value.trim();
+        if (!text) return showToast('पढ़ने के लिए पहले पाठ लिखें');
+        if (!('speechSynthesis' in window)) return showToast('इस ब्राउज़र में आवाज़ सुविधा उपलब्ध नहीं है');
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'hi-IN';
+          u.rate = 0.88;
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          showToast('ऑडियो नहीं चल सका');
+        }
+      });
+
+      document.getElementById('trySampleBtn').addEventListener('click', () => {
+        const pick = SUTRAS[Math.floor(Math.random() * SUTRAS.length)];
+        document.getElementById('sanskritInput').value = pick.sutra;
+        translateInput(true);
+      });
+
+      document.querySelectorAll('.quick-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.getElementById('sanskritInput').value = chip.dataset.text;
+          translateInput(true);
+        });
+      });
+
+      // Sutra dictionary search & filters
+      document.getElementById('sutraSearchInput').addEventListener('input', renderSutras);
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.sutraFilter = btn.dataset.type;
+          applyFilterButtons();
+          renderSutras();
+        });
+      });
+
+      // Glossary search
+      document.getElementById('glossarySearchInput').addEventListener('input', renderGlossary);
+
+      // Clear saved / history
+      document.getElementById('clearSavedBtn').addEventListener('click', () => {
+        state.saved = [];
+        saveStorage();
+        renderSavedTab();
+        showToast('सभी बुकमार्क साफ़ हो गए');
+      });
+      document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        state.history = [];
+        saveStorage();
+        renderSavedTab();
+        showToast('इतिहास साफ़ हो गया');
+      });
+
+      // Render initial content (open rich and immediately usable!)
+      document.getElementById('sanskritInput').value = 'वृद्धिरादैच्';
+      translateInput(false);
+      renderSutras();
+      renderGlossary();
+      renderSavedTab();
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+
+    // Receive shared / selected text from PWA share_target or Android ACTION_PROCESS_TEXT
+    window.receiveSharedText = function(text) {
+      if (!text) return;
+      const input = document.getElementById('sanskritInput');
+      if (input) {
+        input.value = String(text).trim();
+        switchTab('translator');
+        translateInput(true);
+      }
+    };
+
+    function checkUrlTextParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const shared = params.get('text') || params.get('title') || '';
+        if (shared.trim()) {
+          window.receiveSharedText(shared);
+        }
+      } catch (e) {}
+    }
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', checkUrlTextParam);
+
+  </script>
+</body>
+</html>

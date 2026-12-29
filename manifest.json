@@ -1,0 +1,32 @@
+{
+  "name": "अष्टाध्यायी अनुवादक",
+  "short_name": "अष्टाध्यायी",
+  "description": "अष्टाध्यायी ऐप के संस्कृत सूत्रों, वृत्तियों और व्याकरण शब्दों का हिन्दी व English अनुवादक",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf6ee",
+  "theme_color": "#b45309",
+  "lang": "hi",
+  "icons": [
+    {
+      "src": "icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text"
+    }
+  }
+}
